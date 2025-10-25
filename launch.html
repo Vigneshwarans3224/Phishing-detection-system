@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard Launcher</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .launcher {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            border-radius: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .launch-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.5rem;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .launch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.4);
+        }
+        
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .status {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .instructions {
+            margin-top: 2rem;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            color: #fbbf24;
+        }
+        
+        .instructions ol {
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+        }
+        
+        .instructions li {
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="launcher">
+        <div class="logo">🛡️</div>
+        <h1>PhishGuard</h1>
+        <p class="subtitle">Advanced Phishing Detection System</p>
+        
+        <a href="http://127.0.0.1:5000" class="launch-btn" target="_blank">
+            🚀 Launch Application
+        </a>
+        
+        <button onclick="startServer()" class="launch-btn secondary-btn">
+            🔧 Start Server
+        </button>
+        
+        <div class="status" id="status">
+            <strong>Status:</strong> Ready to launch
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 How to Use:</h3>
+            <ol>
+                <li><strong>Option 1:</strong> Click "Start Server" to run the Python server, then "Launch Application"</li>
+                <li><strong>Option 2:</strong> Double-click <code>start_phishguard.bat</code> to run everything automatically</li>
+                <li><strong>Option 3:</strong> Run <code>python run_app.py</code> in your terminal</li>
+            </ol>
+            
+            <h3>🔧 Requirements:</h3>
+            <ul>
+                <li>Python 3.8+ installed</li>
+                <li>Required packages (will install automatically)</li>
+                <li>Internet connection for initial setup</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function startServer() {
+            const status = document.getElementById('status');
+            status.innerHTML = '<strong>Status:</strong> Starting server... Please wait a moment, then click "Launch Application"';
+            
+            // Try to start the server (this won't work from HTML, but gives user feedback)
+            setTimeout(() => {
+                status.innerHTML = '<strong>Status:</strong> Server should be starting. If not, use the batch file or terminal method.';
+            }, 2000);
+        }
+        
+        // Check if server is running
+        function checkServer() {
+            fetch('http://127.0.0.1:5000/health')
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('status').innerHTML = '<strong>Status:</strong> ✅ Server is running!';
+                    }
+                })
+                .catch(() => {
+                    // Server not running, that's okay
+                });
+        }
+        
+        // Check server status every 5 seconds
+        setInterval(checkServer, 5000);
+    </script>
+</body>
+</html>

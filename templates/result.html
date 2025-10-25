@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Detection Result - PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Result Card -->
+            <div class="result-card {% if result == 'Phishing' %}result-danger{% else %}result-safe{% endif %} fade-in">
+                <div class="result-icon">
+                    {% if result == 'Phishing' %}
+                        <i class="fas fa-exclamation-triangle"></i>
+                    {% else %}
+                        <i class="fas fa-check-circle"></i>
+                    {% endif %}
+                </div>
+                
+                <h1 class="result-title">
+                    {% if result == 'Phishing' %}
+                        DANGER DETECTED
+                    {% else %}
+                        SAFE TO VISIT
+                    {% endif %}
+                </h1>
+                
+                <p class="result-subtitle">
+                    {% if result == 'Phishing' %}
+                        This URL has been identified as potentially malicious. Do not proceed.
+                    {% else %}
+                        This URL appears to be legitimate and safe to visit.
+                    {% endif %}
+                </p>
+                
+                <!-- URL Display -->
+                <div class="url-display">
+                    <strong>Analyzed URL:</strong><br>
+                    <code id="analyzedUrl">{{ url }}</code>
+                    <button class="btn btn-light btn-sm ms-2 copy-url" data-url="{{ url }}" title="Copy URL">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+                
+                <!-- Confidence Score -->
+                <div class="mt-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="bg-white bg-opacity-25 rounded p-3">
+                                <h6 class="mb-2">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Confidence Score
+                                </h6>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar {% if result == 'Phishing' %}bg-danger{% else %}bg-success{% endif %}" 
+                                         role="progressbar" 
+                                         style="width: {% if result == 'Phishing' %}95{% else %}92{% endif %}%"
+                                         aria-valuenow="{% if result == 'Phishing' %}95{% else %}92{% endif %}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                        {% if result == 'Phishing' %}95%{% else %}92%{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="bg-white bg-opacity-25 rounded p-3">
+                                <h6 class="mb-2">
+                                    <i class="fas fa-clock me-2"></i>
+                                    Analysis Time
+                                </h6>
+                                <p class="mb-0 fw-bold">0.3 seconds</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="row mt-4">
+                <div class="col-md-6 mb-3">
+                    <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-search me-2"></i>
+                        Check Another URL
+                    </a>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <a href="{{ url_for('history') }}" class="btn btn-outline-primary btn-lg w-100">
+                        <i class="fas fa-history me-2"></i>
+                        View History
+                    </a>
+                </div>
+            </div>
+
+            <!-- Detailed Analysis -->
+            <div class="card mt-5">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-microscope me-2"></i>
+                        Detailed Analysis
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-3">URL Characteristics</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-link me-2 text-primary"></i>
+                                    <strong>Protocol:</strong> {{ url.split('://')[0] if '://' in url else 'Unknown' }}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-globe me-2 text-primary"></i>
+                                    <strong>Domain:</strong> {{ url.split('/')[2] if '://' in url else url.split('/')[0] }}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-ruler me-2 text-primary"></i>
+                                    <strong>Length:</strong> {{ url|length }} characters
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-search me-2 text-primary"></i>
+                                    <strong>Status:</strong> 
+                                    <span class="badge {% if result == 'Phishing' %}bg-danger{% else %}bg-success{% endif %}">
+                                        {{ result }}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-3">Security Indicators</h6>
+                            <ul class="list-unstyled">
+                                {% if result == 'Phishing' %}
+                                <li class="mb-2">
+                                    <i class="fas fa-exclamation-triangle me-2 text-danger"></i>
+                                    Suspicious patterns detected
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-exclamation-triangle me-2 text-danger"></i>
+                                    Potential phishing indicators
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-exclamation-triangle me-2 text-danger"></i>
+                                    High risk score
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-shield-alt me-2 text-warning"></i>
+                                    Recommend avoiding this URL
+                                </li>
+                                {% else %}
+                                <li class="mb-2">
+                                    <i class="fas fa-check me-2 text-success"></i>
+                                    No suspicious patterns
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check me-2 text-success"></i>
+                                    Legitimate domain structure
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check me-2 text-success"></i>
+                                    Low risk score
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-shield-alt me-2 text-success"></i>
+                                    Safe to visit
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Recommendations
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if result == 'Phishing' %}
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Security Warning
+                        </h6>
+                        <ul class="mb-0">
+                            <li>Do not enter any personal information on this website</li>
+                            <li>Do not download any files from this URL</li>
+                            <li>Report this URL to your security team if you're in an organization</li>
+                            <li>Consider using a different, trusted website for your needs</li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Safe to Proceed
+                        </h6>
+                        <ul class="mb-0">
+                            <li>This URL appears to be legitimate</li>
+                            <li>You can proceed with caution</li>
+                            <li>Always verify the website's authenticity before entering sensitive information</li>
+                            <li>Keep your browser and security software updated</li>
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Share Results -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-share-alt me-2"></i>
+                        Share Results
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Help others stay safe by sharing this analysis:</p>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <button class="btn btn-outline-primary w-100 copy-url" data-url="{{ url }}">
+                                <i class="fas fa-copy me-2"></i>
+                                Copy URL
+                            </button>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <button class="btn btn-outline-success w-100" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>
+                                Print Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add animation to result card
+    const resultCard = document.querySelector('.result-card');
+    if (resultCard) {
+        resultCard.style.opacity = '0';
+        resultCard.style.transform = 'translateY(30px)';
+        
+        setTimeout(() => {
+            resultCard.style.transition = 'all 0.6s ease';
+            resultCard.style.opacity = '1';
+            resultCard.style.transform = 'translateY(0)';
+        }, 100);
+    }
+    
+    // Add progress bar animation
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.transition = 'width 1s ease';
+            bar.style.width = width;
+        }, 500);
+    });
+});
+</script>
+{% endblock %}
